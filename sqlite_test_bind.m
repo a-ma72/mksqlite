@@ -46,22 +46,22 @@ function sqlite_test_bind ()
   
   query = mksqlite( 'select * from demo' );
   
-  fprintf( '---> Leeres Array: ', ...
-           query(1).Data )
+  fprintf( '---> Leeres Array: ' ), ...
+           query(1).Data
          
-  fprintf( '---> 10 Zufallszahlen zwischen 0 und 1: ', ...
-           typecast( query(2).Data, 'double' ) )
+  fprintf( '---> 10 Zufallszahlen zwischen 0 und 1: ' ), ...
+           typecast( query(2).Data, 'double' )
          
-  fprintf( '---> Text: ', ...
-           cast( query(3).Data, 'char' ) )
+  fprintf( '---> Text: ' ), ...
+           cast( query(3).Data, 'char' )
          
-  fprintf('---> Image: (s.Figure) \n\n')
+  fprintf( '---> Image: (s.Figure) \n\n' )
   
   % Vektor in mehrdimensionale RGB Matrix zurückwandeln:
-  img = reshape( query(4).Data, query(4).Col_1, query(4).Col_2,query(4).Col_3 );
+  img = reshape( query(4).Data, query(4).Col_1, query(4).Col_2, query(4).Col_3 );
   
   h = image( img );
-	axis off
+  axis off
   set( gcf, 'units', 'normalized', 'position', [0.5,0.5,0.2,0.2] );
   drawnow
   
