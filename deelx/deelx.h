@@ -10,7 +10,7 @@
 // Author:  ∑ ŸŒ∞ (sswater shi)
 // sswater@gmail.com
 //
-// $Revision: 863 $
+// $Revision: 864 $
 //
 
 #ifndef __DEELX_REGEXP__H__
@@ -504,7 +504,8 @@ template <class T> void CSortedBufferT <T> :: Add(const T & rT)
 {
 	if(m_bSortFreezed != 0)
 	{
-		Append(rT);
+        // 2013-11-08, A.Martin: gcc compiler needs this modification
+		this->Append(rT);
 		return;
 	}
 
@@ -521,7 +522,8 @@ template <class T> void CSortedBufferT <T> :: Add(const T & rT)
 		c = (a + b + 1) / 2;
 	}
 
-	Insert(c, rT);
+    // 2013-11-08, A.Martin: gcc compiler needs this modification
+	this->Insert(c, rT);
 }
 
 template <class T> void CSortedBufferT <T> :: Add(const T * pT, int nSize)
@@ -539,9 +541,15 @@ template <class T> int CSortedBufferT <T> :: FindAs(const T & rT, int(* compare)
 	const T * pT = (const T *)bsearch(&rT, CBufferRefT<T>::m_pBuffer, CBufferRefT<T>::m_nSize, sizeof(T), compare == 0 ? m_fncompare : compare);
 
 	if( pT != NULL )
-		return pT - CBufferRefT<T>::m_pBuffer;
-	else
+    {
+        // 2013-11-08, A.Martin modified:
+    	// result_string.Append(buffer[i], (int)buffer[i+1]);
+		return (int)(ptrdiff_t)(pT - CBufferRefT<T>::m_pBuffer);
+    }
+    else
+    {
 		return -1;
+    }
 }
 
 template <class T> int CSortedBufferT <T> :: Remove(const T & rT)
@@ -3638,6 +3646,7 @@ template <class CHART> CContext * CRegexpT <CHART> :: PrepareMatch(const CHART *
 	pContext->m_nLastBeginPos = -1;
 	pContext->m_pMatchString  = (void*)tstring;
 	pContext->m_pMatchStringLength = length;
+	pContext->m_nCursiveLimit = 100;
 
 	if(start < 0)
 	{
@@ -3919,7 +3928,9 @@ template <class CHART> CHART * CRegexpT <CHART> :: Replace(const CHART * tstring
 	result_length = 0;
 	for(i=0; i<buffer.GetSize(); i+=2)
 	{
-		result_length += (ptrdiff_t)buffer[i+1];
+        // 2013-11-08, A.Martin modified:
+		// result_length += (int)buffer[i+1];
+		result_length += (int)(ptrdiff_t)buffer[i+1];
 	}
 
 	CBufferT <CHART> result_string;
@@ -3930,14 +3941,18 @@ template <class CHART> CHART * CRegexpT <CHART> :: Replace(const CHART * tstring
 	{
 		for(i=buffer.GetSize()-2; i>=0; i-=2)
 		{
-			result_string.Append(buffer[i], (ptrdiff_t)buffer[i+1]);
+            // 2013-11-08, A.Martin modified:
+			// result_string.Append(buffer[i], (int)buffer[i+1]);
+			result_string.Append(buffer[i], (int)(ptrdiff_t)buffer[i+1]);
 		}
 	}
 	else
 	{
 		for(i=0; i<buffer.GetSize(); i+=2)
 		{
-			result_string.Append(buffer[i], (ptrdiff_t)buffer[i+1]);
+            // 2013-11-08, A.Martin modified:
+			// result_string.Append(buffer[i], (int)buffer[i+1]);
+			result_string.Append(buffer[i], (int)(ptrdiff_t)buffer[i+1]);
 		}
 	}
 
